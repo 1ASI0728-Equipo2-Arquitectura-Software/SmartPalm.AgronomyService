@@ -25,6 +25,14 @@ public static class DependencyInjection
         services.AddScoped<IIntegrationEventWriter, IntegrationEventWriter>(); services.AddScoped<IInbox, Inbox>(); services.AddScoped<IntegrationEventHandlers>();
         services.AddScoped<AgronomyAuthorizationService>();
         services.AddHttpClient<IDiagnosisProvider, MiniMaxDiagnosisProvider>(client => client.Timeout = TimeSpan.FromSeconds(60));
+        services.AddScoped<RecommendationExplanationService>();
+        services.AddHttpClient("recommendation-explanation", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(45);
+                client.MaxResponseContentBufferSize = 128 * 1024;
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .AddTypedClient<IRecommendationExplanationProvider, MiniMaxRecommendationExplanationProvider>();
         services.AddOptions<ReconciliationOptions>().BindConfiguration(ReconciliationOptions.SectionName);
         services.AddHttpClient<IIdentitySnapshotClient, IdentitySnapshotClient>((provider, client) =>
         {

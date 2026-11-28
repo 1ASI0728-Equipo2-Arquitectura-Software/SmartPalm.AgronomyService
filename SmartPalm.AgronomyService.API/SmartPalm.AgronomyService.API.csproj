@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Skills/oil-palm-diagnosis/SKILL.md" LogicalName="SmartPalm.AgronomyService.Skills.oil-palm-diagnosis.SKILL.md" />
+    <EmbeddedResource Include="Skills/recommendation-explanation/SKILL.md" LogicalName="SmartPalm.AgronomyService.Skills.recommendation-explanation.SKILL.md" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />

@@ -60,6 +60,27 @@ Ejemplo de cuerpo para un sector de prueba, con fechas UTC y unidades del CSV:
 
 La solicitud admite entre 1 y 10.000 lecturas y debe incluir `from` anterior a `to`. Las lecturas fuera del periodo se excluyen y cuentan en el resumen; se requiere al menos una dentro del periodo. Luz en `%` y en `lux` se resume por separado. El informe es orientativo y requiere revisión profesional; no prescribe riego automático ni tratamientos.
 
+## Explicar una recomendación publicada al productor
+
+`POST /api/v1/recommendations/{recommendationId}/explanation` no acepta cuerpo. Usa el token del productor (`PalmGrower`) propietario de la plantación del sector. Devuelve la recomendación original, una explicación en español generada por MiniMax, las fuentes consultadas y las limitaciones. No guarda el resultado ni modifica el texto publicado.
+
+- `explanation.whatWasRecommended`: explicación en lenguaje sencillo de la indicación original.
+- `explanation.why` y `explanation.whatIsUnclear`: motivo sustentado y detalles que faltan por confirmar.
+- `explanation.questionsForAgronomist`: preguntas sugeridas para el agrónomo, no instrucciones nuevas.
+- `sources`: siempre la recomendación; si existe un informe vinculado, solo se usan su título y hallazgos cuando está publicado, es del mismo sector y los hallazgos tienen entre 1 y 2400 caracteres. Si no hay informe apto, la respuesta lo indica.
+
+Presenta estas secciones como texto plano, conserva los párrafos y deja visible la recomendación original. El resultado identifica el texto de IA con `isAiGenerated: true`. No proporciona nuevos planes de riego, tratamientos ni diagnósticos.
+
+| Estado | Significado |
+|---|---|
+| `200` | Explicación disponible (`Cache-Control: no-store`). |
+| `400` | Se envió un cuerpo. |
+| `401` / `403` | Falta autenticación o el usuario no tiene rol de productor. |
+| `404` | El ID no existe o no corresponde a una recomendación publicada de un sector propio. |
+| `502` | No se pudo generar una explicación válida; se puede seguir mostrando la recomendación original. |
+
+Se reutilizan `MINIMAX_API_KEY` y `MINIMAX_MODEL`, no la skill de diagnóstico. Esta ruta no cambia la política de lectura de las demás rutas de recomendaciones.
+
 ## Verificación
 
 ```powershell
@@ -68,7 +89,7 @@ dotnet build SmartPalm.AgronomyService.slnx --no-restore
 dotnet test SmartPalm.AgronomyService.slnx --no-build
 ```
 
-Las pruebas de integración requieren Docker. Configura `SKIP_DOCKER_TESTS=true` únicamente en entornos donde Docker no esté disponible de forma intencional.
+Las pruebas de integración requieren Docker. Para verificar solo la explicación, ejecuta `dotnet test SmartPalm.AgronomyService.slnx --filter FullyQualifiedName~Explanation_UsesOnlyOwnedPublishedEvidenceAndDoesNotWrite`. Configura `SKIP_DOCKER_TESTS=true` únicamente en entornos donde Docker no esté disponible de forma intencional.
 
 ## Nota sobre dependencias
 
