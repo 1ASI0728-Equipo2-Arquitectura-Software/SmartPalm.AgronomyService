@@ -11,20 +11,33 @@ public sealed record DiagnosisSummary(DateTimeOffset From, DateTimeOffset To, IR
     {
         if (from >= to) throw new ArgumentException("The start must be before the end of the analysis period.");
         if (readings is null || readings.Count is 0 or > 10000) throw new ArgumentException("Provide between 1 and 10000 readings.");
+        var normalized = new List<DiagnosisReading>(readings.Count);
         foreach (var reading in readings)
         {
             if (reading is null || !double.IsFinite(reading.Value) || reading.MeasuredAt == default)
                 throw new ArgumentException("Each reading must have a finite value and a timestamp.");
-            var valid = reading.Variable switch
+            var variable = reading.Variable?.ToLowerInvariant() switch
             {
-                "temperature" => reading.Unit == "C" && reading.Value is >= -50 and <= 80,
-                "humidity" or "soilMoisture" => reading.Unit == "%" && reading.Value is >= 0 and <= 100,
-                "light" => reading.Unit == "lux" && reading.Value >= 0 || reading.Unit == "%" && reading.Value is >= 0 and <= 100,
+                "temperature" => "temperature",
+                "humidity" => "humidity",
+                "soilmoisture" => "soilMoisture",
+                "light" or "luminosity" => "light",
+                "ph" => "pH",
+                _ => null
+            };
+            var unit = variable == "pH" && string.Equals(reading.Unit, "pH", StringComparison.OrdinalIgnoreCase) ? "pH" : reading.Unit;
+            var valid = variable switch
+            {
+                "temperature" => unit == "C" && reading.Value is >= -50 and <= 80,
+                "humidity" or "soilMoisture" => unit == "%" && reading.Value is >= 0 and <= 100,
+                "light" => unit == "lux" && reading.Value >= 0 || unit == "%" && reading.Value is >= 0 and <= 100,
+                "pH" => unit == "pH" && reading.Value is >= 0 and <= 14,
                 _ => false
             };
             if (!valid) throw new ArgumentException("A reading has an unsupported variable, unit, or value.");
+            normalized.Add(reading with { Variable = variable!, Unit = unit });
         }
-        var included = readings.Where(x => x.MeasuredAt >= from && x.MeasuredAt <= to).ToArray();
+        var included = normalized.Where(x => x.MeasuredAt >= from && x.MeasuredAt <= to).ToArray();
         if (included.Length == 0) throw new ArgumentException("No readings fall within the requested period.");
         var metrics = included.GroupBy(x => (x.Variable, x.Unit)).Select(group =>
         {
