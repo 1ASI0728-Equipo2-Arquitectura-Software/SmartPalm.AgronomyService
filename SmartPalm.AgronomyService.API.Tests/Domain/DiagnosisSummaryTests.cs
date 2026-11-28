@@ -37,6 +37,33 @@ public class DiagnosisSummaryTests
     }
 
     [Fact]
+    public void NormalizesMixedCaseVariablesAndPhUnitsBeforeGrouping()
+    {
+        var from = DateTimeOffset.Parse("2026-06-18T00:00:00Z");
+        var result = DiagnosisSummary.Create(from, from.AddDays(1), [
+            new("Temperature", 27, "C", from), new("temperature", 29, "C", from),
+            new("Humidity", 50, "%", from), new("SoilMoisture", 40, "%", from),
+            new("Luminosity", 20, "lux", from), new("LIGHT", 30, "lux", from),
+            new("PH", 0, "ph", from), new("pH", 14, "pH", from)
+        ]);
+        Assert.Equal(2, Assert.Single(result.Metrics, x => x.Variable == "temperature").Count);
+        Assert.Equal(2, Assert.Single(result.Metrics, x => x.Variable == "light" && x.Unit == "lux").Count);
+        Assert.Equal(2, Assert.Single(result.Metrics, x => x.Variable == "pH" && x.Unit == "pH").Count);
+        Assert.Contains(result.Metrics, x => x.Variable == "humidity");
+        Assert.Contains(result.Metrics, x => x.Variable == "soilMoisture");
+        Assert.Empty(result.MissingVariables);
+    }
+
+    [Theory]
+    [InlineData(-0.01)]
+    [InlineData(14.01)]
+    public void RejectsOutOfRangePh(double value)
+    {
+        var from = DateTimeOffset.Parse("2026-06-18T00:00:00Z");
+        Assert.Throws<ArgumentException>(() => DiagnosisSummary.Create(from, from.AddDays(1), [new("PH", value, "pH", from)]));
+    }
+
+    [Fact]
     public void RejectsInvalidUnitsAndOutOfRangeHumidity()
     {
         var from = DateTimeOffset.Parse("2026-06-18T00:00:00Z");
