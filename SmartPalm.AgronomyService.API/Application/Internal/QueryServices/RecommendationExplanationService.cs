@@ -10,12 +10,12 @@ public sealed class RecommendationExplanationService(IRecommendationRepository r
 {
     private const int MaxFindingsLength = 2400;
 
-    public async Task<RecommendationExplanationResult?> ExplainAsync(long growerId, long recommendationId, CancellationToken token)
+    public async Task<RecommendationExplanationResult?> ExplainAsync(long growerId, long recommendationId, CancellationToken token, bool isAdministrator = false)
     {
         var recommendation = await recommendations.FindAsync(recommendationId, token);
         if (recommendation is not { Status: RecommendationStatus.Published, SectorId: long sectorId }) return null;
 
-        try { await authorization.EnsureReadAccessAsync(growerId, "PalmGrower", sectorId, token); }
+        try { await authorization.EnsureReadAccessAsync(growerId, isAdministrator ? "Administrator" : "PalmGrower", sectorId, token); }
         catch (UnauthorizedAccessException) { return null; }
 
         var sources = new List<RecommendationExplanationSource>

@@ -8,7 +8,7 @@ using Swashbuckle.AspNetCore.Annotations;
 
 namespace SmartPalm.AgronomyService.Interfaces.REST.Controllers;
 
-[ApiController, Route("api/v1/recommendations"), Authorize(Roles = "PalmGrower")]
+[ApiController, Route("api/v1/recommendations"), Authorize(Roles = "Administrator,PalmGrower")]
 public sealed class RecommendationExplanationsController(RecommendationExplanationService explanations) : ControllerBase
 {
     [HttpPost("{recommendationId:long}/explanation")]
@@ -29,7 +29,7 @@ public sealed class RecommendationExplanationsController(RecommendationExplanati
 
         try
         {
-            var result = await explanations.ExplainAsync(growerId, recommendationId, token);
+            var result = await explanations.ExplainAsync(growerId, recommendationId, token, User.IsInRole("Administrator"));
             return result is null ? NotFound(new { message = "Published recommendation not found." }) : Ok(result);
         }
         catch (RecommendationExplanationUnavailableException)
