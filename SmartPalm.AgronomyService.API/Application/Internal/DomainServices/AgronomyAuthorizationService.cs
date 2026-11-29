@@ -19,10 +19,12 @@ public class AgronomyAuthorizationService(IAgronomyProjectionRepository projecti
 
     public async Task EnsureAuthorAsync(long agronomistId, long? sectorId, CancellationToken token)
     {
-        policy.EnsureActiveAgronomist(await projections.FindUserAsync(agronomistId, token));
+        var user = await projections.FindUserAsync(agronomistId, token);
+        policy.EnsureActiveAgronomist(user);
         if (sectorId is null) return;
+        var isAdmin = string.Equals(user?.Role, "Administrator", StringComparison.OrdinalIgnoreCase);
         var sector = await projections.FindSectorAsync(sectorId.Value, token);
-        var affiliated = sector is not null && await projections.HasActiveAffiliationAsync(agronomistId, sector.PlantationId, token);
+        var affiliated = sector is not null && (isAdmin || await projections.HasActiveAffiliationAsync(agronomistId, sector.PlantationId, token));
         policy.EnsureSectorAccess(sector, affiliated);
     }
 }
