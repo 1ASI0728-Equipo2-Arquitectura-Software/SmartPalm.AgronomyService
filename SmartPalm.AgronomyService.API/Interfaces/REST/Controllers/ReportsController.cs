@@ -59,4 +59,8 @@ public class ReportsController(IReportCommandService commands, IReportQueryServi
         var value = await commands.HandleAsync(new PublishReportCommand(reportId), token);
         return Ok(AgronomyAssemblers.ToResource(value));
     }
+
+    [HttpDelete("reports/{reportId:long}"), Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> DeleteReport(long reportId, CancellationToken token) =>
+        await commands.HandleAsync(new DeleteReportCommand(reportId), token) ? NoContent() : NotFound(new { message = "Report not found." });
 }
