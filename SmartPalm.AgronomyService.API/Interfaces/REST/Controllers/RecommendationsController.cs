@@ -92,4 +92,8 @@ public class RecommendationsController(IRecommendationCommandService commands, I
         var value = await commands.HandleAsync(new PublishRecommendationCommand(recommendationId), token);
         return Ok(AgronomyAssemblers.ToResource(value));
     }
+
+    [HttpDelete("recommendations/{recommendationId:long}"), Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> DeleteRecommendation(long recommendationId, CancellationToken token) =>
+        await commands.HandleAsync(new DeleteRecommendationCommand(recommendationId), token) ? NoContent() : NotFound(new { message = "Recommendation not found." });
 }
