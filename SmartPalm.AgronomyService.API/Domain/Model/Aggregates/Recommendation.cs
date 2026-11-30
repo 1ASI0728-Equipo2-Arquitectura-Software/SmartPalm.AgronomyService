@@ -9,7 +9,6 @@ public class Recommendation
     {
         if (agronomistId <= 0) throw new ArgumentException("AgronomistId must be greater than zero.");
         if (string.IsNullOrWhiteSpace(content)) throw new ArgumentException("Recommendation content cannot be empty.");
-        if (content.Trim().Length > 500) throw new ArgumentException("Recommendation content cannot exceed 500 characters.");
         if (type == RecommendationType.SectorSpecific && sectorId is null) throw new ArgumentException("SectorId is required for sector-specific recommendations.");
         if (type == RecommendationType.General && sectorId is not null) throw new ArgumentException("General recommendations cannot reference a sector.");
         SectorId = sectorId; AgronomistId = agronomistId; Content = content.Trim(); Type = type; ReportId = reportId;
@@ -31,7 +30,6 @@ public class Recommendation
     {
         if (Status == RecommendationStatus.Published) throw new InvalidOperationException("A published recommendation cannot be updated.");
         if (string.IsNullOrWhiteSpace(content)) throw new ArgumentException("Recommendation content cannot be empty.");
-        if (content.Trim().Length > 500) throw new ArgumentException("Recommendation content cannot exceed 500 characters.");
         Content = content.Trim(); Status = RecommendationStatus.Pending; ApprovedAtUtc = null; Version++;
     }
     public void Approve()
