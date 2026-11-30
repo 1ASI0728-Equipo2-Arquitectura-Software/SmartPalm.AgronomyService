@@ -31,6 +31,14 @@ public class ReportCommandService(ITechnicalReportRepository reports, AgronomyAu
             report.Id, report.AgronomistId, report.SectorId, report.Title, report.Version, DateTime.UtcNow));
         await unitOfWork.SaveChangesAsync(ct); return report;
     }, token);
+    public Task<bool> HandleAsync(DeleteReportCommand command, CancellationToken token) => unitOfWork.ExecuteAsync(async ct =>
+    {
+        var report = await reports.FindAsync(command.ReportId, ct);
+        if (report is null) return false;
+        reports.Remove(report);
+        await unitOfWork.SaveChangesAsync(ct);
+        return true;
+    }, token);
     private async Task<TechnicalReport> GetAsync(long id, CancellationToken token) =>
         await reports.FindAsync(id, token) ?? throw new KeyNotFoundException("Report not found.");
 }

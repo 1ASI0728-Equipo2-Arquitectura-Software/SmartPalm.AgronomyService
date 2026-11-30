@@ -10,4 +10,5 @@ public interface IRecommendationRepository
     Task<IReadOnlyList<Recommendation>> ListGeneralAsync(RecommendationStatus? status, long? agronomistId, CancellationToken token);
     Task<IReadOnlyList<Recommendation>> ListByReportAsync(long reportId, CancellationToken token);
     void Add(Recommendation recommendation);
+    void Remove(Recommendation recommendation);
 }
