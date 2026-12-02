@@ -22,7 +22,7 @@ public class AgronomyDbContext(DbContextOptions<AgronomyDbContext> options) : Db
         builder.Entity<Recommendation>(e =>
         {
             e.ToTable("recommendations"); e.HasKey(x => x.Id); e.Property(x => x.Id).ValueGeneratedOnAdd();
-            e.Property(x => x.Content).HasMaxLength(500).IsRequired(); e.Property(x => x.Type).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Content).HasColumnType("text").IsRequired(); e.Property(x => x.Type).HasConversion<string>().HasMaxLength(30);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20); e.HasIndex(x => new { x.SectorId, x.Status });
             e.HasIndex(x => new { x.AgronomistId, x.CreatedAtUtc }); e.HasIndex(x => x.ReportId);
             e.HasOne<TechnicalReport>().WithMany().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.SetNull);

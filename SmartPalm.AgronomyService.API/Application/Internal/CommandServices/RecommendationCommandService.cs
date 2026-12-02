@@ -45,6 +45,15 @@ public class RecommendationCommandService(IRecommendationRepository recommendati
         await unitOfWork.SaveChangesAsync(ct); return item;
     }, token);
 
+    public Task<bool> HandleAsync(DeleteRecommendationCommand command, CancellationToken token) => unitOfWork.ExecuteAsync(async ct =>
+    {
+        var item = await recommendations.FindAsync(command.RecommendationId, ct);
+        if (item is null) return false;
+        recommendations.Remove(item);
+        await unitOfWork.SaveChangesAsync(ct);
+        return true;
+    }, token);
+
     private async Task<Recommendation> GetAsync(long id, CancellationToken token) =>
         await recommendations.FindAsync(id, token) ?? throw new KeyNotFoundException("Recommendation not found.");
 }

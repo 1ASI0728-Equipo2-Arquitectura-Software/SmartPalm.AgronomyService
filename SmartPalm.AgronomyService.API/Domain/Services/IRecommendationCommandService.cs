@@ -9,4 +9,5 @@ public interface IRecommendationCommandService
     Task<Recommendation> HandleAsync(UpdateRecommendationContentCommand command, CancellationToken token);
     Task<Recommendation> HandleAsync(ApproveRecommendationCommand command, CancellationToken token);
     Task<Recommendation> HandleAsync(PublishRecommendationCommand command, CancellationToken token);
+    Task<bool> HandleAsync(DeleteRecommendationCommand command, CancellationToken token);
 }

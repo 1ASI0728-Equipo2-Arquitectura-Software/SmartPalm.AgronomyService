@@ -22,4 +22,16 @@ public class RecommendationTests
     [Fact]
     public void SectorSpecificRecommendation_RequiresSector() => Assert.Throws<ArgumentException>(() =>
         new Recommendation(null, 5, "Invalid", RecommendationType.SectorSpecific));
+
+    [Fact]
+    public void Recommendation_AllowsLongAiGeneratedContentOver500Characters()
+    {
+        var longText = new string('A', 1500);
+        var value = new Recommendation(1, 3, longText, RecommendationType.SectorSpecific);
+        Assert.Equal(1500, value.Content.Length);
+
+        var updatedLongText = new string('B', 2000);
+        value.UpdateContent(updatedLongText);
+        Assert.Equal(2000, value.Content.Length);
+    }
 }

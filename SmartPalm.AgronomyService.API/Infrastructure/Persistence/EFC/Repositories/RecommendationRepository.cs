@@ -22,4 +22,5 @@ internal class RecommendationRepository(AgronomyDbContext db) : IRecommendationR
     }
     public async Task<IReadOnlyList<Recommendation>> ListByReportAsync(long reportId, CancellationToken t) => await db.Recommendations.AsNoTracking().Where(x => x.ReportId == reportId).OrderByDescending(x => x.CreatedAtUtc).ToArrayAsync(t);
     public void Add(Recommendation value) => db.Recommendations.Add(value);
+    public void Remove(Recommendation value) => db.Recommendations.Remove(value);
 }
